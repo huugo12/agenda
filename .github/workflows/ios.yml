@@ -1,0 +1,31 @@
+name: Build iOS (IPA sin firmar)
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter create --platforms=ios,windows --org com.tuusuario --project-name mi_agenda .
+      - name: Añadir extensión de widget
+        run: |
+          mkdir -p ios/AgendaWidget && cp ios_widget/* ios/AgendaWidget/
+          sudo gem install xcodeproj
+          ruby scripts/add_widget.rb
+      - name: Permisos y atajos en Info.plist
+        run: |
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string Para guardar tus eventos" $P
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsFullAccessUsageDescription string Para guardar tus eventos" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string miagenda" $P
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - run: |
+          mkdir Payload && cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r MiAgenda.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: MiAgenda-ipa, path: MiAgenda.ipa }
