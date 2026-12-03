@@ -1,0 +1,17 @@
+name: mi_agenda
+description: Calendario, recordatorios, gastos y contadores.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.2.3
+  device_calendar: ^4.3.2
+  app_links: ^6.1.4
+  quick_actions: ^1.0.7
+  intl: ^0.19.0
+  timezone: ^0.9.4
+flutter:
+  uses-material-design: true
