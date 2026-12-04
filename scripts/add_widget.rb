@@ -22,5 +22,11 @@ phase = app.new_copy_files_build_phase('Embed Foundation Extensions')
 phase.symbol_dst_subfolder_spec = :plug_ins
 bf = phase.add_file_reference(ext.product_reference, true)
 bf.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
+
+phases = app.build_phases
+from = phases.index(phase)
+to = phases.index { |p| p.isa == 'PBXShellScriptBuildPhase' }
+phases.move_from(from, to) if to && from > to
+
 proj.save
 puts "Widget añadido: #{bundle}.widget"
